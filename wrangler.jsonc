@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "builderclub-superplayer",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-05-15",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "builderclub.io", "custom_domain": true }],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/", "/index.html", "/event/superplayer", "/event/superplayer/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "builderclub-superplayer",
+      "database_id": "4d397a4f-d2ea-4b81-ad1d-99ed9cfc5f2b",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "secrets": { "required": ["ADMIN_KEY"] }
+}
