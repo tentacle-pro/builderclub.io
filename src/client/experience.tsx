@@ -33,6 +33,21 @@ export default function Experience(){
  const scene=modeScenes[selected.id];
  return <><header className="topbar"><a className="brand" href="#top"><span className="brand-mark">AI<span>✳</span></span><span>超级玩家<small>新奇体验日</small></span></a><nav><a href="#explore">探索玩法</a><a href="#register">活动信息</a></nav><a className="small-cta" href="#register">领取玩家席位</a></header>
  <main id="top"><section className="hero"><div className="hero-heading"><p className="eyebrow">AI超级玩家 · 线下新奇体验日</p><h1>想象不到的<br/><em>手柄。</em></h1><p className="hero-desc">游戏，只是开始。<br/>这一次，把你的好奇心带到现场。</p><a className="primary" href="#register">报名 · 领取专属邀请函</a></div><div className="hero-showcase"><div className="stage-word" aria-hidden="true">PLAY<br/><span>BEYOND.</span></div><ControllerStage/><div className="spec-label"><b>一只手柄 / 五种打开方式</b><span>从会玩，到会用，再到会创造</span></div></div><div className="event-strip"><div className="date-block"><b>12.11</b><span>FRIDAY / 周五</span></div><div><span>开放体验</span><b>14:00—17:00</b></div><div className="venue-block"><span>北京 · 朝阳</span><b>万利中心A座101</b><span>铜领科创中心</span></div><div className="event-seal" aria-hidden="true">LET'S<br/>PLAY ✳</div></div></section>
+ <section className="intro-video" aria-labelledby="intro-video-title">
+   <h2 id="intro-video-title">活动短片</h2>
+   <video
+     aria-labelledby="intro-video-title"
+     controls
+     playsInline
+     preload="none"
+     poster="/play-lab.webp"
+     width={1920}
+     height={1080}
+   >
+     <source src="/intro_short.mp4" type="video/mp4" />
+     <a href="/intro_short.mp4">打开活动短片</a>
+   </video>
+ </section>
  <Montage/>
  <section className="playground" id="explore"><div className="section-title"><p className="eyebrow">从会玩，到会用，再到会创造</p><h2>你想先解锁哪一种？</h2><p>五项现场演示，打开手柄的更多可能。</p></div><div className="mode-tabs" role="tablist" aria-label="选择体验项目">{modes.map((m,i)=><button key={m.id} id={'tab-'+m.id} aria-selected={i===active} role="tab" aria-controls="mode-panel" onClick={()=>setActive(i)}><Icon name={m.icon}/>{m.name}</button>)}</div><div className={'mode-panel mode-'+selected.id} id="mode-panel" role="tabpanel" aria-labelledby={'tab-'+selected.id}><div><span className="mode-label">{selected.name}</span><h3>{selected.tag}</h3><p>{selected.detail}</p><button className="text-button" onClick={()=>{if(!interests.includes(selected.id))toggle(selected.id);document.getElementById('register')?.scrollIntoView({behavior:'smooth'})}}>我想体验这个</button></div><figure className="mode-scene">
   <img key={scene.src} src={'/scenes/'+scene.src+'.webp'} alt={scene.alt} width={1100} height={825} loading={active===0?'lazy':'eager'} decoding="async"/>

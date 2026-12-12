@@ -1,4 +1,5 @@
-import { adminPath, apiPath, eventPath } from '../shared/paths';
+import { adminPath, apiPath, archeryAdminPath, archeryApiPath, archeryPath, eventPath } from '../shared/paths';
+import { archery } from '../shared/archery';
 import { listRegistrations } from './admin';
 import { register } from './register';
 import { readTicket } from './ticket';
@@ -9,10 +10,13 @@ export interface Env {
   ADMIN_KEY?: string;
 }
 
+const pagePaths = new Set([eventPath, adminPath, archeryPath, archeryAdminPath]);
 const apiRoutes = {
   [apiPath + '/register']: { method: 'POST', handle: register },
   [apiPath + '/ticket']: { method: 'GET', handle: readTicket },
   [apiPath + '/admin']: { method: 'GET', handle: listRegistrations },
+  [archeryApiPath + '/register']: { method: 'POST', handle: (request: Request, env: Env) => register(request, env, archery) },
+  [archeryApiPath + '/admin']: { method: 'GET', handle: (request: Request, env: Env) => listRegistrations(request, env, archery.id) },
 };
 
 export default {
@@ -20,11 +24,13 @@ export default {
     const url = new URL(request.url);
     const { pathname } = url;
     if (request.method === 'GET' || request.method === 'HEAD') {
-      if (pathname === '/' || pathname === '/index.html' || pathname === eventPath + '/' || pathname === adminPath + '/') {
-        url.pathname = pathname === adminPath + '/' ? adminPath : eventPath;
+      const isRoot = pathname === '/' || pathname === '/index.html';
+      const withoutTrailingSlash = pathname.slice(0, -1);
+      if (isRoot || (pathname.endsWith('/') && pagePaths.has(withoutTrailingSlash))) {
+        url.pathname = isRoot ? eventPath : withoutTrailingSlash;
         return Response.redirect(url, 308);
       }
-      if (pathname === eventPath || pathname === adminPath) {
+      if (pagePaths.has(pathname)) {
         url.pathname = '/';
         url.search = '';
         return env.ASSETS.fetch(new Request(url, request));
@@ -39,7 +45,7 @@ export default {
       return route.handle(request, env);
     }
 
-    if (/^\/(?:assets\/|scenes\/|favicon\.svg$|[a-z-]+\.(?:png|webp)$)/.test(pathname)) {
+    if (pathname === '/intro_short.mp4' || /^\/(?:assets\/|scenes\/|favicon\.svg$|[a-z0-9_-]+\.(?:png|webp|jpg)$)/.test(pathname)) {
       return env.ASSETS.fetch(request);
     }
     return new Response('未找到页面', {

@@ -1,4 +1,5 @@
 import { event, modes } from '../shared/event';
+import { archery, ageGroups } from '../shared/archery';
 import type { Env } from './index';
 
 const maxBodySize = 8192;
@@ -8,14 +9,16 @@ const maxRequestsPerWindow = 12;
 const reply = (body: unknown, status: number) =>
   Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
-export async function register(request: Request, env: Env) {
+export async function register(request: Request, env: Env, activity: typeof event | typeof archery = event) {
   if (request.headers.get('origin') !== new URL(request.url).origin) {
     return reply({ error: '请求来源不匹配，请重新打开报名页面。' }, 403);
   }
-  if (!event.registrationOpen) {
+  const isArchery = activity.id === archery.id;
+  const choices = isArchery ? ageGroups : modes;
+  if (!activity.registrationOpen) {
     return reply({ error: '报名尚未开放，请等待活动信息确认。' }, 409);
   }
-  if (Date.now() >= Date.parse(event.registrationClosesAt)) {
+  if (Date.now() >= Date.parse(activity.registrationClosesAt)) {
     return reply({ error: '本次活动报名已截止。' }, 410);
   }
   if (Number(request.headers.get('content-length') || 0) > maxBodySize) {
@@ -50,8 +53,8 @@ export async function register(request: Request, env: Env) {
   if (!validContact) {
     return reply({ error: type === 'phone' ? '请填写有效手机号。' : '请填写有效微信号（不是微信昵称）。' }, 400);
   }
-  if (!interests.length || interests.some(id => !modes.some(mode => mode.id === id))) {
-    return reply({ error: '请至少选择一项想体验的内容。' }, 400);
+  if (!interests.length || interests.some(id => !choices.some(choice => choice.id === id))) {
+    return reply({ error: isArchery ? '请选择孩子的年龄段。' : '请至少选择一项想体验的内容。' }, 400);
   }
   if (data.consent !== true) {
     return reply({ error: '请先同意报名信息仅用于本次活动联络。' }, 400);
@@ -86,16 +89,17 @@ export async function register(request: Request, env: Env) {
       WHERE (? IS NULL OR (SELECT COUNT(*) FROM registrations WHERE event_id = ?) < ?)
       ON CONFLICT(event_id, contact_type, contact) DO NOTHING RETURNING id
     `).bind(
-      id, event.id, name, type, normalized, JSON.stringify(interests), token, createdAt, '2026-12-07',
-      event.capacity, event.id, event.capacity,
+      id, activity.id, name, type, normalized, JSON.stringify(interests), token, createdAt, isArchery ? '2026-12-10' : '2026-12-07',
+      activity.capacity, activity.id, activity.capacity,
     ).first();
 
     if (!inserted) {
       const exists = await env.DB.prepare(
         'SELECT id FROM registrations WHERE event_id = ? AND contact_type = ? AND contact = ?',
-      ).bind(event.id, type, normalized).first();
+      ).bind(activity.id, type, normalized).first();
+      const duplicateMessage = isArchery ? '该联系方式已报名。' : '该联系方式已报名。请在原报名设备查看邀请函，或联系活动组织方。';
       return reply({
-        error: exists ? '该联系方式已报名。请在原报名设备查看邀请函，或联系活动组织方。' : '本次活动名额已满。',
+        error: exists ? duplicateMessage : '本次活动名额已满。',
       }, 409);
     }
 

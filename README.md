@@ -54,3 +54,7 @@ npm run dev
 ## 二维码与活动内容
 
 内置海报使用 `public/registration-qr.png`。发布地址变更时，同步更新 [路由常量](src/shared/paths.ts)、[Wrangler 配置](wrangler.jsonc) 和 [二维码命令](package.json)，再执行 `npm run qr`。已导出的海报需要重新导出；已有独立宣传图则用新二维码更新后再发布。
+
+## 亲子射箭小游戏工作坊
+
+报名页为 `https://builderclub.io/event/webgame1`，管理页为 `https://builderclub.io/event/webgame1/admin`。管理页沿用现有管理口令，名单和 CSV 按活动区分。工作坊截止时间在 [活动配置](src/shared/archery.ts) 的 `registrationClosesAt`。已有数据库完成初始迁移后，本活动可直接用 `npm run deploy` 发布。
